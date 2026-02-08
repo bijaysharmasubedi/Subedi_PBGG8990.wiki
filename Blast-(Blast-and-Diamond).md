@@ -25,3 +25,35 @@ blastp \
 -evalue 1e-5 \
 -outfmt 6
 ```
+
+
+```
+#!/bin/bash
+#SBATCH --job-name=j_DIAMOND
+#SBATCH --partition=batch
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=username@uga.edu
+#SBATCH --ntasks=1
+#SBATCH --mem=10gb
+#SBATCH --time=08:00:00
+#SBATCH --output=DIAMOND.%j.out
+#SBATCH --error=DIAMOND.%j.err
+
+cd $SLURM_SUBMIT_DIR
+
+module load DIAMOND/2.1.8-GCC-12.3.0
+
+# Create DIAMOND database
+diamond makedb \
+--in zebrafish.1.protein.faa \
+-d zebrafish_db
+
+# Run DIAMOND blastp
+diamond blastp \
+-d zebrafish_db \
+-q mgProteome.fasta \
+-o mgProteome_vs_zebrafish_diamond.tsv \
+-e 1e-5 \
+-f 6
+
+```
