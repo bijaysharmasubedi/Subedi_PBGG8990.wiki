@@ -1,4 +1,5 @@
-```#!/bin/bash
+```
+#!/bin/bash
 #SBATCH --job-name=j_BLASTp
 #SBATCH --partition=batch
 #SBATCH --mail-type=ALL
@@ -22,4 +23,5 @@ blastp \
 -db zebrafish_db \
 -out mgProteome_vs_zebrafish.txt \
 -evalue 1e-5 \
--outfmt 6```
+-outfmt 6
+```
