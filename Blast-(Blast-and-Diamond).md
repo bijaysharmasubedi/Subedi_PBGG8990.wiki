@@ -51,7 +51,7 @@ blastp \
 -db zebrafish_db \
 -out mgProteome_vs_zebrafish_summary.txt \
 -evalue 1e-5 \
--outfmt "7 qseqid sseqid pident qcovs length mismatch gapopen qstart qend s>
+-outfmt "7 qseqid sseqid pident qcovs length mismatch gapopen qstart qend sstart send evalue bitscore"
 ```
 
 
