@@ -121,3 +121,5 @@ awk '/^S/{print ">"$2;print $3}' Hifiasm_output_Hi-C.hic.p_ctg.gfa > Hifiasm_out
 ml BBMap/39.19-GCC-13.3.0
 stats.sh Hifiasm_output_HiC.bp.p_ctg.fasta > Hifiasm_output_HiC.bp.p_ctg.stats.txt
 ```
+
+# Comparing assembly statistics analysis between with HiC and without HiC
