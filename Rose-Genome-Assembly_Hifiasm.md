@@ -125,6 +125,7 @@ stats.sh Hifiasm_output_HiC.bp.p_ctg.fasta > Hifiasm_output_HiC.bp.p_ctg.stats.t
 # Comparing assembly statistics analysis between with HiC and without HiC
 
 ## Statistical Result from Without HiC
+```
 A	C	G	T	N	IUPAC	Other	GC	GC_stdev
 0.2999	0.1994	0.1987	0.3020	0.0000	0.0000	0.0000	0.3981	0.0331
 
@@ -151,7 +152,7 @@ Length  	Scaffolds     	Contigs       	Length        	Length        	Coverage
  50 Kbp 	            11	            11	       963,231	       963,231	 100.00%
 100 Kbp 	             2	             2	       432,666	       432,666	 100.00%
 250 Kbp 	             1	             1	       299,379	       299,379	 100.00%
-
+```
 
 ## Statistical Result with HiC
 A	C	G	T	N	IUPAC	Other	GC	GC_stdev
