@@ -155,6 +155,7 @@ Length  	Scaffolds     	Contigs       	Length        	Length        	Coverage
 ```
 
 ## Statistical Result with HiC
+```
 A	C	G	T	N	IUPAC	Other	GC	GC_stdev
 0.2966	0.2013	0.2021	0.2999	0.0000	0.0000	0.0000	0.4034	0.0374
 
@@ -181,7 +182,7 @@ Length  	Scaffolds     	Contigs       	Length        	Length        	Coverage
  50 Kbp 	             7	             7	       736,014	       736,014	 100.00%
 100 Kbp 	             2	             2	       432,666	       432,666	 100.00%
 250 Kbp 	             1	             1	       299,379	       299,379	 100.00%
-
+```
 
 ## Conclusion: 
 The genome assembly generated alongside HiC data shows greater contiguity than the assembly generated without HiC. The number of scaffolds dropped from 36 to 19, which indicates stronger sequence connectivity after Hi C based scaffolding. The N50 length increased from 49.088 Kbp to 63.808 Kbp. This increase shows longer continuous assembled sequences in the Hi C supported assembly. In addition, the proportion of the genome contained in scaffolds larger than 50 Kbp increased from 49.78 percent to 61.73 percent. This result shows a greater fraction of the assembly placed in longer scaffolds. The GC content remained similar between both assemblies, with values near 40 percent, which indicates consistent base composition. The maximum scaffold length stayed the same at 299.379 Kbp in both assemblies. Overall, Hi C data improved scaffold connectivity and assembly continuity, while base composition and maximum scaffold size remained stable.
