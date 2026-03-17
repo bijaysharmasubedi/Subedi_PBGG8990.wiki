@@ -21,7 +21,17 @@ awk 'BEGIN{OFS="\t"}{print $1, $NF}' Hifiasm_output.bp.p_ctg_DpnII.txt > Hifiasm
 
 # Running bash script for juicer
 ```
-
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=hifiasm
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=hifiasm.out
+#SBATCH --error=hifiasm.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
 
 ml Juicer/1.6-foss-2022a-CUDA-11.7.0-juicebox-1.9.9
 
