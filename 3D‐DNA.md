@@ -97,3 +97,7 @@ ml purge
 ml plotsr/1.1.0
 plotsr --sr syri.out --genomes genome.txt -o ChBrave_chr9-vs-K2_chr9.png -H 8 -W 10 -d 300
 ```
+
+```
+Export the .png file to the local computer to view the alignment
+```
