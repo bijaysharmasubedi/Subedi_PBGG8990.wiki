@@ -1,11 +1,8 @@
-
-# Creating a new directory
-```
-
-mkdir 3D-DNA
-cd 3D-DNA
-```
 # Running 3D DNA
+```
+mkdir 3D-DNA
+```
+
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -25,8 +22,11 @@ run-asm-pipeline.sh Hifiasm_output.bp.p_ctg.fasta merged_nodups.txt
 ```
 
 # Running Busco
-
 ```
+mkdir Busco
+```
+```
+
 #!/bin/bash
 #SBATCH --partition=batch
 #SBATCH --job-name=busco
