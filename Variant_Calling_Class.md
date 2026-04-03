@@ -91,3 +91,15 @@ module load cutadapt/4.9
 cutadapt -a AGATCGGAAGAGCACACGTCTGAACTCCAGTCA -A AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT -q 10,10 -m 30 -o trimmed_R1.fastq -p trimmed_R2.fastq SRR7774169_1.fastq SRR7774169_2.fastq
 
 ```
+
+# Copying the reference genome
+```
+cp Tcacao_523_v2.Chrom.0.fa /work/pbgg8900/instructor_data/Chocolate_Genome
+
+```
+
+# Index the reference genome
+```
+module load BWA/0.7.18-GCCcore-13.3.0
+bwa index Tcacao_523_v2.Chrom.0.fa
+```
