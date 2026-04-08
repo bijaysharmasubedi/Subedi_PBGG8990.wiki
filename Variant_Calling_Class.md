@@ -103,3 +103,29 @@ cp Tcacao_523_v2.Chrom.0.fa /work/pbgg8900/instructor_data/Chocolate_Genome
 module load BWA/0.7.18-GCCcore-13.3.0
 bwa index Tcacao_523_v2.Chrom.0.fa
 ```
+
+# Read Alignment/Mapping
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=download
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=download.out
+#SBATCH --error=download.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+
+module load BWA/0.7.18-GCCcore-13.3.0
+
+module load SAMtools/1.21-GCC-13.3.0
+
+
+
+
+
+bwa mem Tcacao_523_v2.Chrom.0.fa trimmed_R1.fastq trimmed_R2.fastq | samtools view -bSh -o SRR7774156_sorted.bam
+```
