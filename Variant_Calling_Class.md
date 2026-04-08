@@ -150,3 +150,25 @@ module load SAMtools/1.21-GCC-13.3.0
 samtools view -h SRR7774156_sorted.bam > SRR7774156_sorted.sam
 
 ```
+
+# Finding the percentage of reads mapped
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=summarystatistics
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=summarystatistics.out
+#SBATCH --error=summarystatistics.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+
+module load SAMtools/1.21-GCC-13.3.0
+
+samtools flagstat SRR7774156_sorted.bam > flagstat_output.txt
+
+cat flagstat_output.txt
+```
