@@ -129,3 +129,24 @@ module load SAMtools/1.21-GCC-13.3.0
 
 bwa mem Tcacao_523_v2.Chrom.0.fa trimmed_R1.fastq trimmed_R2.fastq | samtools view -bSh -o SRR7774156_sorted.bam
 ```
+# Converting bam to sam
+
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=Bam2Sam
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=bam2sam.out
+#SBATCH --error=bam2sam.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+
+module load SAMtools/1.21-GCC-13.3.0
+
+samtools view -h SRR7774156_sorted.bam > SRR7774156_sorted.sam
+
+```
