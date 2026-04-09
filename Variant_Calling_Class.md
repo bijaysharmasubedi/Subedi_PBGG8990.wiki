@@ -172,3 +172,56 @@ samtools flagstat SRR7774156_sorted.bam > flagstat_output.txt
 
 cat flagstat_output.txt
 ```
+# Making GATK directory and copy mapped_SRR7774156_sorted.bam file into GATK
+
+# Adding Read Groups
+``````
+head -n1 /SRR7774156-trimmed-pair1.fastq | cut -f 1 -d ' '
+``````
+
+# Running picard
+``````
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=picard
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=picard.out
+#SBATCH --error=picard.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+ml picard/3.3.0-Java-17
+java -jar $EBROOTPICARD/picard.jar \
+                AddOrReplaceReadGroups \
+                I=mapped_SRR7774156_sorted.bam \
+                O=Final_SRR7774156_sorted_read_groups.bam \
+                RGSM=SRR7774156 \
+                RGLB=SRR7774156 \
+                RGPL=illumina \
+                RGPU=@SRR7774156.1
+``````
+# Index the picard output
+``````
+samtools index Final_SRR7774156_sorted_read_groups.bam
+``````
+# Remove and Sort Duplicates
+``````
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=removingduplicate
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=removingduplicate.out
+#SBATCH --error=removingduplicate.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+gatk MarkDuplicatesSpark -I Final_SRR7774156_sorted_read_groups.bam -M Final_SRR7774156_metrics_dup.txt -O Final_SRR7774156_sorted_dup_reads.bam
+``````
