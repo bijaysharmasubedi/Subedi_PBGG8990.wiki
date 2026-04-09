@@ -225,3 +225,7 @@ module purge
 module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
 gatk MarkDuplicatesSpark -I Final_SRR7774156_sorted_read_groups.bam -M Final_SRR7774156_metrics_dup.txt -O Final_SRR7774156_sorted_dup_reads.bam
 ``````
+# Indexing bam file
+```
+samtools index Final_SRR7774156_sorted_dup_reads.bam
+```
