@@ -248,3 +248,30 @@ module load picard/3.3.0-Java-17
 
 java -jar $EBROOTPICARD/picard.jar CollectAlignmentSummaryMetrics R=Tcacao_523_v2.Chrom.0.fa INPUT=Final_SRR7774156_sorted_dup_reads.bam OUTPUT=Final_SRR7774156_Alignment_metrics.txt
 ```
+
+# Calling Variant
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=variantcalling
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=variantcalling.out
+#SBATCH --error=variantcalling.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load SAMtools/1.21-GCC-13.3.0
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+
+gatk CreateSequenceDictionary -R Tcacao_523_v2.Chrom.0.fa
+samtools faidx Tcacao_523_v2.Chrom.0.fa
+
+gatk HaplotypeCaller \
+  -R Tcacao_523_v2.Chrom.0.fa \
+  -I Final_SRR7774156_sorted_dup_reads.bam \
+  -O Final_SRR7774156_Variant_raw.vcf
+```
