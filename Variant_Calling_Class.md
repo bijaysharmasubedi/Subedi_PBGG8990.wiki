@@ -229,3 +229,22 @@ gatk MarkDuplicatesSpark -I Final_SRR7774156_sorted_read_groups.bam -M Final_SRR
 ```
 samtools index Final_SRR7774156_sorted_dup_reads.bam
 ```
+
+# Alignment Matrices using Picard
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=alignmentmetrices
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=alignmentmetrices.out
+#SBATCH --error=alignmentmetrices.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module load picard/3.3.0-Java-17
+
+java -jar $EBROOTPICARD/picard.jar CollectAlignmentSummaryMetrics R=Tcacao_523_v2.Chrom.0.fa INPUT=Final_SRR7774156_sorted_dup_reads.bam OUTPUT=Final_SRR7774156_Alignment_metrics.txt
+```
