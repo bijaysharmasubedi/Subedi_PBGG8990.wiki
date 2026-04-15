@@ -275,3 +275,72 @@ gatk HaplotypeCaller \
   -I Final_SRR7774156_sorted_dup_reads.bam \
   -O Final_SRR7774156_Variant_raw.vcf
 ```
+# Extracting SNPs and Indels
+```
+gatk SelectVariants \
+        -R Tcacao_523_v2.Chrom.0.fa \
+        -V Final_SRR7774156_Variant_raw.vcf \
+        -select-type SNP \
+        -O Final_SRR7774156_SNP_raw.vcf
+
+
+gatk SelectVariants \
+        -R Tcacao_523_v2.Chrom.0.fa \
+        -V Final_SRR7774156_Variant_raw.vcf \
+        -select-type INDEL \
+        -O Final_SRR7774156_INDEL_raw.vcf
+```
+
+# Filter SNPs and Indels
+```
+gatk VariantFiltration \
+        -R Tcacao_523_v2.Chrom.0.fa \
+        -V Final_SRR7774156_SNP_raw.vcf \
+        -O Final_SRR7774156_SNP_filtered.vcf \
+        -filter-name "QD_filter" -filter "QD < 2.0" \
+        -filter-name "FS_filter" -filter "FS > 60.0" \
+        -filter-name "MQ_filter" -filter "MQ < 40.0" \
+        -filter-name "SOR_filter" -filter "SOR > 4.0"
+
+
+gatk VariantFiltration \
+        -R Tcacao_523_v2.Chrom.0.fa \
+        -V Final_SRR7774156_INDEL_raw.vcf \
+        -O Final_SRR7774156_INDEL_filtered.vcf \
+        -filter-name "QD_filter" -filter "QD < 2.0" \
+        -filter-name "FS_filter" -filter "FS > 200.0" \
+        -filter-name "SOR_filter" -filter "SOR > 10.0"
+```
+
+#  Remove Filtered Variants
+
+```
+ gatk SelectVariants \
+        --exclude-filtered \
+        -V Final_SRR7774156_SNP_filtered.vcf \
+        -O Final_SRR7774156_BR_SNP_filtered.vcf
+
+gatk SelectVariants \
+        --exclude-filtered \
+        -V Final_SRR7774156_INDEL_filtered.vcf \
+        -O Final_SRR7774156_BR_INDEL_filtered.vcf
+```
+# Base Recalibration
+
+```
+gatk BaseRecalibrator \
+        -R Tcacao_523_v2.Chrom.0.fa \
+        -I Final_SRR7774156_sorted_dup_reads.bam \
+        --known-sites Final_SRR7774156_BR_SNP_filtered.vcf \
+        --known-sites Final_SRR7774156_BR_INDEL_filtered.vcf \
+        -O Final_SRR7774156_Recalibration_data.table
+```
+
+# Apply Base Recalibration
+```
+gatk ApplyBQSR \
+        -R Tcacao_523_v2.Chrom.0.fa \
+        -I Final_SRR7774156_sorted_dup_reads.bam \
+        -bqsr Final_SRR7774156_Recalibration_data.table \
+        -O Final_SRR7774156_BR_reads.bam
+```
