@@ -344,3 +344,67 @@ gatk ApplyBQSR \
         -bqsr Final_SRR7774156_Recalibration_data.table \
         -O Final_SRR7774156_BR_reads.bam
 ```
+
+# Variant Calling
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=variantcalling
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=6:00:00
+#SBATCH --output=variantcalling.out
+#SBATCH --error=variantcalling.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+module load SAMtools/1.21-GCC-13.3.0
+
+gatk HaplotypeCaller \
+    -R Tcacao_523_v2.Chrom.0.fa \
+    -I Final_SRR7774156_BR_reads.bam \
+    -O Final_SRR7774156_BR_Variant_raw.g.vcf \
+    -ERC GVCF
+```
+
+# Joint Genotyping (Merge VCFs)
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=mergeVCF
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=mergeVCF.out
+#SBATCH --error=mergeVCF.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+
+
+
+
+
+module purge
+module load SAMtools/1.21-GCC-13.3.0
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+
+gatk GenomicsDBImport \
+         --genomicsdb-workspace-path my_database \
+         --intervals Chromosome_1 \
+         --intervals Chromosome_2 \
+         --intervals Chromosome_3 \
+         --intervals Chromosome_4 \
+         --intervals Chromosome_5 \
+         --intervals Chromosome_6 \
+         --intervals Chromosome_7 \
+         --intervals Chromosome_8 \
+         --intervals Chromosome_9 \
+         --intervals Chromosome_10 \
+         --variant Final_SRR7774156_BR_Variant_raw.g.vcf
+```
+
