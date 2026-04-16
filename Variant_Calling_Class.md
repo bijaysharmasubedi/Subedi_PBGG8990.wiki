@@ -457,4 +457,22 @@ gatk SelectVariants \
     --select-type-to-include INDEL \
     -O All_sample_final_INDEL.vcf
 ```
+# Re-filter SNPs and Indels
+```
+gatk VariantFiltration \
+    -R Tcacao_523_v2.Chrom.0.fa \
+    -V All_sample_final_SNP.vcf \
+    -O All_sample_final_SNP_filtered.vcf \
+    -filter-name "QD_filter" -filter "QD < 2.0" \
+    -filter-name "FS_filter" -filter "FS > 60.0" \
+    -filter-name "MQ_filter" -filter "MQ < 40.0" \
+    -filter-name "SOR_filter" -filter "SOR > 4.0"
 
+gatk VariantFiltration \
+    -R Tcacao_523_v2.Chrom.0.fa \
+    -V All_sample_final_INDEL.vcf \
+    -O All_sample_final_INDEL_filtered.vcf \
+    -filter-name "QD_filter" -filter "QD < 2.0" \
+    -filter-name "FS_filter" -filter "FS > 200.0" \
+    -filter-name "SOR_filter" -filter "SOR > 10.0"
+```
