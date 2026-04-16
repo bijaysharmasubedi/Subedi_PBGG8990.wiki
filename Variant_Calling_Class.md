@@ -476,3 +476,28 @@ gatk VariantFiltration \
     -filter-name "FS_filter" -filter "FS > 200.0" \
     -filter-name "SOR_filter" -filter "SOR > 10.0"
 ```
+
+# Filter VCF for Missing data and Minor Allele Frequency
+
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=MinorAlleleFrequency
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=MinorAlleleFrequency.out
+#SBATCH --error=MinorAlleleFrequency.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+
+
+
+module purge
+module load BCFtools/1.21-GCC-13.3.0
+
+
+bcftools view -i 'F_MISSING<=0.5 && MAF>=0.05' All_sample_final_SNP.vcf -o All_Sample_50_MAF_filtered.vcf
+```
