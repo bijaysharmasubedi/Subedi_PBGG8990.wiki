@@ -425,3 +425,36 @@ gatk GenotypeGVCFs \
         -V gendb://my_database \
         -O Final_All_sample.vcf
 ```
+# Re-extract SNPs and Indels
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=ExtractSNPIndel
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=ExtractSNPIndel.out
+#SBATCH --error=ExtractSNPIndel.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load SAMtools/1.21-GCC-13.3.0
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+
+# Extract SNPs
+gatk SelectVariants \
+    -R Tcacao_523_v2.Chrom.0.fa \
+    -V Final_All_sample.vcf \
+    --select-type-to-include SNP \
+    -O All_sample_final_SNP.vcf
+
+# Extract INDELs
+gatk SelectVariants \
+    -R Tcacao_523_v2.Chrom.0.fa \
+    -V Final_All_sample.vcf \
+    --select-type-to-include INDEL \
+    -O All_sample_final_INDEL.vcf
+```
+
