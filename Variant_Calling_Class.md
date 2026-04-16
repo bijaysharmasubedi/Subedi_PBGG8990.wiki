@@ -384,11 +384,6 @@ gatk HaplotypeCaller \
 #SBATCH --mail-user=bs50635@uga.edu
 #SBATCH --mail-type=ALL
 
-
-
-
-
-
 module purge
 module load SAMtools/1.21-GCC-13.3.0
 module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
@@ -407,4 +402,26 @@ gatk GenomicsDBImport \
          --intervals Chromosome_10 \
          --variant Final_SRR7774156_BR_Variant_raw.g.vcf
 ```
+# Genotype GVCFs
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=GenotypeGVCFs
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=GenotypeGVCFs.out
+#SBATCH --error=GenotypeGVCFs.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
 
+module purge
+module load SAMtools/1.21-GCC-13.3.0
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+
+gatk GenotypeGVCFs \
+        -R Tcacao_523_v2.Chrom.0.fa \
+        -V gendb://my_database \
+        -O Final_All_sample.vcf
+```
