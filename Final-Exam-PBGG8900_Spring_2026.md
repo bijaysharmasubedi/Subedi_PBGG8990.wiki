@@ -1,1 +1,26 @@
-kk
+American Sweetgum (Liquidambar styraciflua) is a deciduous tree native to eastern North America, known for its ornamental, ecological, and medicinal significance. Variant calling and principal component analysis (PCA) was performed on genotyping-by-sequencing (GBS) single end data from 76 sweetgum samples using the Georgia Advanced Computing Resource Center (GACRC) teaching cluster at the University of Georgia. The chromosome-level reference genome assembly of L. styraciflua (Accession: GCA_963556555.1; 662 Mb; 16 chromosomes), published by Ma, Ding & Qiu (2024) in Scientific Data, was used as a reference genome. The analytical pipeline included quality control, read alignment, duplicate removal, recalibration of base quality scores, joint genotyping, and variant filtering. Principal component analysis (PCA) was then performed to evaluate population structure.
+
+# FastQC
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=fastqc
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=fastqc.out
+#SBATCH --error=fastqc.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+
+module load Perl/5.40.2-GCCcore-14.3.0
+
+module load FastQC/0.12.1-Java-11
+
+
+fastqc /scratch/bs50635/Final_Exam_PBGG8900/Analysis/1.FastQC/*.fq \
+-t 8 \
+-o /scratch/bs50635/Final_Exam_PBGG8900/Results/1.FastQC
+```
