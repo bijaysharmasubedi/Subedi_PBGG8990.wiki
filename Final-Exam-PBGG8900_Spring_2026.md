@@ -662,3 +662,43 @@ plink --bfile sweetgum \
       --allow-extra-chr \
       --out sweetgum_pca
 ```
+# 23 PCA in R
+```
+pca <- read.table("sweetgum_pca.eigenvec", header=FALSE)
+eig <- read.table("sweetgum_pca.eigenval", header=FALSE)
+
+head(pca)
+eig
+
+var_exp <- eig$V1 / sum(eig$V1) * 100
+var_exp
+
+
+pc1 <- round(var_exp[1], 2)
+pc2 <- round(var_exp[2], 2)
+
+plot(pca$V3, pca$V4,
+     xlab=paste0("PC1 (", pc1, "%)"),
+     ylab=paste0("PC2 (", pc2, "%)"),
+     pch=19)
+
+
+text(pca$V3, pca$V4, labels=pca$V2, pos=3, cex=0.6)
+library(ggplot2)
+
+
+df <- data.frame(
+  Sample = pca$V2,
+  PC1 = pca$V3,
+  PC2 = pca$V4
+)
+
+
+ggplot(df, aes(x=PC1, y=PC2, label=Sample)) +
+  geom_point(size=3) +
+  geom_text(size=2.5, vjust=-0.5) +
+  xlab(paste0("PC1 (", pc1, "%)")) +
+  ylab(paste0("PC2 (", pc2, "%)")) +
+  theme_bw()
+
+```
