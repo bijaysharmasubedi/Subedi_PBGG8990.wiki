@@ -1,6 +1,6 @@
 American Sweetgum (Liquidambar styraciflua) is a deciduous tree native to eastern North America, known for its ornamental, ecological, and medicinal significance. Variant calling and principal component analysis (PCA) was performed on genotyping-by-sequencing (GBS) single end data from 76 sweetgum samples using the Georgia Advanced Computing Resource Center (GACRC) teaching cluster at the University of Georgia. The chromosome-level reference genome assembly of L. styraciflua (Accession: GCA_963556555.1; 662 Mb; 16 chromosomes), published by Ma, Ding & Qiu (2024) in Scientific Data, was used as a reference genome. The analytical pipeline included quality control, read alignment, duplicate removal, recalibration of base quality scores, joint genotyping, and variant filtering. Principal component analysis (PCA) was then performed to evaluate population structure.
 
-# 1. FastQC
+# 1. FastQC of Raw Data
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -25,7 +25,7 @@ fastqc /scratch/bs50635/Final_Exam_PBGG8900/Analysis/1.FastQC/*.fq \
 -o /scratch/bs50635/Final_Exam_PBGG8900/Results/1.FastQC
 ```
 
-# 2. CutAdapt
+# 2. Trimming the reads using CutAdapt
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -57,7 +57,7 @@ do
 done
 ```
 
-# 3. Trimming
+# 3. FastQC of trimmed data
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -85,7 +85,7 @@ fastqc /scratch/bs50635/Final_Exam_PBGG8900/Analysis/3.Trimmed_FastQC/*.fq \
 
 # 5. Indexing reference genome
 
-# 6. Read Alignment
+# 6. Read Alignment/ mapping
 
 ```
 #!/bin/bash
@@ -124,7 +124,7 @@ do
 done
 ```
 
-# 7. GATK/Flagstat
+# 7. GATK/Flagstat: Looking at the percentage of mapped reads
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -150,7 +150,7 @@ done
 
 ```
 
-# 8. Picard
+# 8. Running Picard
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -184,7 +184,7 @@ do
     samtools index /scratch/bs50635/Final_Exam_PBGG8900/Analysis/8.Picard/${base}_RG.bam
 done
 ```
-# 9. Marking Duplicates
+# 9. Removing and sorting Duplicates
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -214,7 +214,7 @@ do
     samtools index /scratch/bs50635/Final_Exam_PBGG8900/Analysis/9.MarkDuplicates/${base}_dup.bam
 done
 ```
-# 10. Matrices Alignment
+# 10. Alignment Matrices using Picard
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -278,7 +278,7 @@ done
 
 ```
 
-# 12. Selecting the variants
+# 12. Selecting the variants (Extracting SNPs and Indels)
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -316,7 +316,7 @@ done
 
 ```
 
-# 13. Filtering the variants
+# 13. Filtering the variants (Filter SNPs and Indels)
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -358,7 +358,7 @@ do
 done
 ```
 
-# 14. Removing the filtered file
+# 14. Removing the filtered variants
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -397,7 +397,7 @@ done
 
 ```
 
-# 15. Base recalibration
+# 15. Base Recalibration
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -434,7 +434,7 @@ do
 done
 ```
 
-# 16. Apply BQSR
+# 16. Apply Base Recalibration
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -532,7 +532,7 @@ gatk GenotypeGVCFs \
     -V gendb://sweetgum_database \
     -O Final_All_76samples.vcf
 ````
-# 19. Extracting SNP and Indel
+# 19. Re-Extracting SNP and Indel
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -569,7 +569,7 @@ gatk SelectVariants \
     --select-type-to-include INDEL \
     -O $OUT_DIR/Final_All_76samples_INDEL_raw.vcf
 ```
-# 20. Refiltering the variants
+# 20. Refiltering the variants (SNPs and Indel)
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -612,7 +612,7 @@ gatk VariantFiltration \
     -filter-name "SOR_filter" -filter "SOR > 10.0"
 
 ```
-# 21. MAF_Filter
+# 21. MAF_Filter (Filter VCF for Missing data and Minor Allele Frequency)
 ```
 #!/bin/bash
 #SBATCH --partition=batch
