@@ -277,3 +277,198 @@ do
 done
 
 ```
+
+# 12. Selecting the variants
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=SelectVar_76
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=24:00:00
+#SBATCH --output=selectvar_%j.out
+#SBATCH --error=selectvar_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+
+REF=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/6.Read_alignment_mapping/Lst.genome.fasta
+
+for vcf in /scratch/bs50635/Final_Exam_PBGG8900/Analysis/11.VariantCalling/*_Variant_raw.vcf
+do
+    base=$(basename $vcf _Variant_raw.vcf)
+
+    gatk SelectVariants \
+        -R $REF \
+        -V $vcf \
+        --select-type-to-include SNP \
+        -O /scratch/bs50635/Final_Exam_PBGG8900/Analysis/12.SelectVariants/${base}_SNP_raw.vcf
+
+    gatk SelectVariants \
+        -R $REF \
+        -V $vcf \
+        --select-type-to-include INDEL \
+        -O /scratch/bs50635/Final_Exam_PBGG8900/Analysis/12.SelectVariants/${base}_INDEL_raw.vcf
+done
+
+```
+
+# 13. Filtering the variants
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=FilterVar_76
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=24:00:00
+#SBATCH --output=filtervar_%j.out
+#SBATCH --error=filtervar_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+
+REF=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/6.Read_alignment_mapping/Lst.genome.fasta
+
+for snp in /scratch/bs50635/Final_Exam_PBGG8900/Analysis/12.SelectVariants/*_SNP_raw.vcf
+do
+    base=$(basename $snp _SNP_raw.vcf)
+
+    gatk VariantFiltration \
+        -R $REF \
+        -V $snp \
+        -O /scratch/bs50635/Final_Exam_PBGG8900/Analysis/13.FilterVariants/${base}_SNP_filtered.vcf \
+        -filter-name "QD_filter" -filter "QD < 2.0" \
+        -filter-name "FS_filter" -filter "FS > 60.0" \
+        -filter-name "MQ_filter" -filter "MQ < 40.0" \
+        -filter-name "SOR_filter" -filter "SOR > 4.0"
+
+    gatk VariantFiltration \
+        -R $REF \
+        -V /scratch/bs50635/Final_Exam_PBGG8900/Analysis/12.SelectVariants/${base}_INDEL_raw.vcf \
+        -O /scratch/bs50635/Final_Exam_PBGG8900/Analysis/13.FilterVariants/${base}_INDEL_filtered.vcf \
+        -filter-name "QD_filter" -filter "QD < 2.0" \
+        -filter-name "FS_filter" -filter "FS > 200.0" \
+        -filter-name "SOR_filter" -filter "SOR > 10.0"
+done
+```
+
+# 14. Removing the filtered file
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=removefiltered
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=08:00:00
+#SBATCH --output=removefiltered_%j.out
+#SBATCH --error=removefiltered_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+
+INPUT_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/13.FilterVariants
+OUTPUT_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/14.RemoveFiltered
+
+mkdir -p $OUTPUT_DIR
+
+for snp in $INPUT_DIR/*_SNP_filtered.vcf
+do
+    base=$(basename $snp _SNP_filtered.vcf)
+
+    gatk SelectVariants \
+        --exclude-filtered \
+        -V $INPUT_DIR/${base}_SNP_filtered.vcf \
+        -O $OUTPUT_DIR/${base}_BR_SNP_filtered.vcf
+
+    gatk SelectVariants \
+        --exclude-filtered \
+        -V $INPUT_DIR/${base}_INDEL_filtered.vcf \
+        -O $OUTPUT_DIR/${base}_BR_INDEL_filtered.vcf
+done
+
+```
+
+# 15. Base recalibration
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=baserecal
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=12:00:00
+#SBATCH --output=baserecal_%j.out
+#SBATCH --error=baserecal_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+
+REF=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/6.Read_alignment_mapping/Lst.genome.fasta
+BAM_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/9.MarkDuplicates
+VCF_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/14.RemoveFiltered
+OUT_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/15.BaseRecalibration
+
+mkdir -p $OUT_DIR
+
+for bam in $BAM_DIR/*_dup.bam
+do
+    base=$(basename $bam _dup.bam)
+
+    gatk BaseRecalibrator \
+        -R $REF \
+        -I $bam \
+        --known-sites $VCF_DIR/${base}_BR_SNP_filtered.vcf \
+        --known-sites $VCF_DIR/${base}_BR_INDEL_filtered.vcf \
+        -O $OUT_DIR/${base}_Recalibration_data.table
+done
+```
+
+# Apply BQSR
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=applybqsr
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=12:00:00
+#SBATCH --output=applybqsr_%j.out
+#SBATCH --error=applybqsr_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+module load SAMtools/1.21-GCC-13.3.0
+
+REF=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/6.Read_alignment_mapping/Lst.genome.fasta
+BAM_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/9.MarkDuplicates
+TABLE_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/15.BaseRecalibration
+OUT_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/16.ApplyBQSR
+
+mkdir -p $OUT_DIR
+
+for bam in $BAM_DIR/*_dup.bam
+do
+    base=$(basename $bam _dup.bam)
+
+    gatk ApplyBQSR \
+        -R $REF \
+        -I $bam \
+        -bqsr $TABLE_DIR/${base}_Recalibration_data.table \
+        -O $OUT_DIR/${base}_BR_reads.bam
+
+    samtools index $OUT_DIR/${base}_BR_reads.bam
+done
+```
