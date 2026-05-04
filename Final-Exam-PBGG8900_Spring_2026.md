@@ -56,3 +56,28 @@ do
     $file
 done
 ```
+
+# 3. Trimming
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=trimmedfastqc
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --output=trimmedfastqc.out
+#SBATCH --error=trimmedfastqc.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load Perl/5.40.2-GCCcore-14.3.0
+
+module load FastQC/0.12.1-Java-11
+
+
+fastqc /scratch/bs50635/Final_Exam_PBGG8900/Analysis/3.Trimmed_FastQC/*.fq \
+-t 8 \
+-o /scratch/bs50635/Final_Exam_PBGG8900/Results/3.Trimmed_FastQC
+```
