@@ -434,7 +434,7 @@ do
 done
 ```
 
-# Apply BQSR
+# 16. Apply BQSR
 ```
 #!/bin/bash
 #SBATCH --partition=batch
@@ -471,4 +471,194 @@ do
 
     samtools index $OUT_DIR/${base}_BR_reads.bam
 done
+```
+
+# 17. Variant Calling BQSR
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=varcallbqsr
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=32:00:00
+#SBATCH --output=varcallbqsr_%j.out
+#SBATCH --error=varcallbqsr_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+module load SAMtools/1.21-GCC-13.3.0
+
+REF=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/6.Read_alignment_mapping/Lst.genome.fasta
+BAM_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/16.ApplyBQSR
+OUT_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/17.VariantCalling_BQSR
+
+mkdir -p $OUT_DIR
+
+for bam in $BAM_DIR/*_BR_reads.bam
+do
+    base=$(basename $bam _BR_reads.bam)
+
+    gatk HaplotypeCaller \
+        -R $REF \
+        -I $bam \
+        -O $OUT_DIR/${base}_BR_Variant_raw.g.vcf \
+        -ERC GVCF
+done
+```
+# 18. Joint Genotyping
+````
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=GenotypeGVCFs
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=64G
+#SBATCH --time=24:00:00
+#SBATCH --output=GenotypeGVCFs_%j.out
+#SBATCH --error=GenotypeGVCFs_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+
+REF=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/6.Read_alignment_mapping/Lst.genome.fasta
+
+gatk GenotypeGVCFs \
+    -R $REF \
+    -V gendb://sweetgum_database \
+    -O Final_All_76samples.vcf
+````
+# 19. Extracting SNP and Indel
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=ExtractSNPIndel
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=6:00:00
+#SBATCH --output=ExtractSNPIndel_%j.out
+#SBATCH --error=ExtractSNPIndel_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+
+REF=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/6.Read_alignment_mapping/Lst.genome.fasta
+VCF=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/18.JointGenotyping/Final_All_76samples.vcf
+OUT_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/19.ExtractSNPIndel
+
+mkdir -p $OUT_DIR
+
+# Extract SNPs
+gatk SelectVariants \
+    -R $REF \
+    -V $VCF \
+    --select-type-to-include SNP \
+    -O $OUT_DIR/Final_All_76samples_SNP_raw.vcf
+
+# Extract INDELs
+gatk SelectVariants \
+    -R $REF \
+    -V $VCF \
+    --select-type-to-include INDEL \
+    -O $OUT_DIR/Final_All_76samples_INDEL_raw.vcf
+```
+# 20. Refiltering the variants
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=refilter
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=8:00:00
+#SBATCH --output=refilter_%j.out
+#SBATCH --error=refilter_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+
+REF=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/6.Read_alignment_mapping/Lst.genome.fasta
+IN_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/19.ExtractSNPIndel
+OUT_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/20.ReFilterVariants
+
+mkdir -p $OUT_DIR
+
+# Filter SNPs
+gatk VariantFiltration \
+    -R $REF \
+    -V $IN_DIR/Final_All_76samples_SNP_raw.vcf \
+    -O $OUT_DIR/Final_All_76samples_SNP_filtered.vcf \
+    -filter-name "QD_filter" -filter "QD < 2.0" \
+    -filter-name "FS_filter" -filter "FS > 60.0" \
+    -filter-name "MQ_filter" -filter "MQ < 40.0" \
+    -filter-name "SOR_filter" -filter "SOR > 4.0"
+
+# Filter INDELs
+gatk VariantFiltration \
+    -R $REF \
+    -V $IN_DIR/Final_All_76samples_INDEL_raw.vcf \
+    -O $OUT_DIR/Final_All_76samples_INDEL_filtered.vcf \
+    -filter-name "QD_filter" -filter "QD < 2.0" \
+    -filter-name "FS_filter" -filter "FS > 200.0" \
+    -filter-name "SOR_filter" -filter "SOR > 10.0"
+
+```
+# 21. MAF_Filter
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=MAFfilter
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=24:00:00
+#SBATCH --output=MAFfilter_%j.out
+#SBATCH --error=MAFfilter_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load BCFtools/1.21-GCC-13.3.0
+
+IN_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/20.ReFilterVariants
+OUT_DIR=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/21.MAF_Filter
+
+mkdir -p $OUT_DIR
+
+bcftools view \
+    -i 'F_MISSING<=0.5 && MAF>=0.05' \
+    $IN_DIR/Final_All_76samples_SNP_filtered.vcf \
+    -o $OUT_DIR/Final_All_76samples_50miss_05maf_filtered.vcf
+
+```
+# 22. PCA
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=runpca
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --time=4:00:00
+#SBATCH --output=runpca_%j.out
+#SBATCH --error=runpca_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load PLINK/2.0.0-a.6.20-gfbf-2024a
+
+plink --bfile sweetgum \
+      --pca 10 \
+      --allow-extra-chr \
+      --out sweetgum_pca
 ```
