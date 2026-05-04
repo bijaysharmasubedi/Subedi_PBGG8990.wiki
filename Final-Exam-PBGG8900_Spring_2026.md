@@ -184,3 +184,96 @@ do
     samtools index /scratch/bs50635/Final_Exam_PBGG8900/Analysis/8.Picard/${base}_RG.bam
 done
 ```
+# 9. Marking Duplicates
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=MarkDup_76
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=12:00:00
+#SBATCH --output=markdup_%j.out
+#SBATCH --error=markdup_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+module load SAMtools/1.21-GCC-13.3.0
+
+for bam in /scratch/bs50635/Final_Exam_PBGG8900/Analysis/8.Picard/*_RG.bam
+do
+    base=$(basename $bam _RG.bam)
+
+    gatk MarkDuplicatesSpark \
+        -I $bam \
+        -M /scratch/bs50635/Final_Exam_PBGG8900/Analysis/9.MarkDuplicates/${base}_metrics_dup.txt \
+        -O /scratch/bs50635/Final_Exam_PBGG8900/Analysis/9.MarkDuplicates/${base}_dup.bam
+
+    samtools index /scratch/bs50635/Final_Exam_PBGG8900/Analysis/9.MarkDuplicates/${base}_dup.bam
+done
+```
+# 10. Matrices Alignment
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=AlignMetrics_76
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=12:00:00
+#SBATCH --output=alignmetrics_%j.out
+#SBATCH --error=alignmetrics_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load picard/3.3.0-Java-17
+
+for bam in /scratch/bs50635/Final_Exam_PBGG8900/Analysis/9.MarkDuplicates/*_dup.bam
+do
+    base=$(basename $bam _dup.bam)
+
+    java -jar $EBROOTPICARD/picard.jar CollectAlignmentSummaryMetrics \
+        R=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/6.Read_alignment_mapping/Lst.genome.fasta \
+        INPUT=$bam \
+        OUTPUT=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/10.AlignmentMetrics/${base}_Alignment_metrics.txt
+done
+```
+
+# 11. Variant Calling (Haplotype)
+```
+#!/bin/bash
+#SBATCH --partition=batch
+#SBATCH --job-name=Haplotype_76
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=32G
+#SBATCH --time=24:00:00
+#SBATCH --output=haplotype_%j.out
+#SBATCH --error=haplotype_%j.err
+#SBATCH --mail-user=bs50635@uga.edu
+#SBATCH --mail-type=ALL
+
+module purge
+module load SAMtools/1.21-GCC-13.3.0
+module load GATK/4.6.0.0-GCCcore-13.2.0-Java-17
+
+REF=/scratch/bs50635/Final_Exam_PBGG8900/Analysis/6.Read_alignment_mapping/Lst.genome.fasta
+
+# Create once if not already present
+gatk CreateSequenceDictionary -R $REF
+samtools faidx $REF
+
+for bam in /scratch/bs50635/Final_Exam_PBGG8900/Analysis/9.MarkDuplicates/*_dup.bam
+do
+    base=$(basename $bam _dup.bam)
+
+    gatk HaplotypeCaller \
+        -R $REF \
+        -I $bam \
+        -O /scratch/bs50635/Final_Exam_PBGG8900/Analysis/11.VariantCalling/${base}_Variant_raw.vcf
+done
+
+```
